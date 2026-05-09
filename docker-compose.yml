@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    container_name: building-web-with-rust-app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/app_db
+      - ROCKET_DATABASES={postgres={url=postgres://postgres:postgres@db:5432/app_db}}
+      - REDIS_URL=redis://redis:6379
+      - ROCKET_ADDRESS=0.0.0.0
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+    # restart: unless-stopped
+
+  db:
+    image: postgres:16.10-alpine
+    container_name: building-web-with-rust-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    volumes:
+      - building-web-with-rust-db_data:/var/lib/postgresql/data
+    command: ["postgres", "-c", "log_statement=all"]
+    # restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: building-web-with-rust-learn_redis
+    volumes:
+      - building-web-with-rust-redis_data:/data
+    # restart: unless-stopped
+
+volumes:
+  building-web-with-rust-db_data:
+  building-web-with-rust-redis_data:
